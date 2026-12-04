@@ -286,16 +286,9 @@ function App() {
 
     <main>
       <section className="hero" id="home">
-        <MotionReveal className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> {t('eyebrow')}</div>
-          <h1>{t('heroTitle')}<br /><em>{t('heroYourself')}</em></h1>
-          <p className="hero-lede">{t('heroLead')}</p>
-          <div className="hero-actions"><button className="button button-dark" onClick={() => openBooking()}>{t('findSpace')} <ArrowRight size={17} /></button><a className="text-link" href="#way-to-live">{t('approachLink')} <ArrowDown size={14} /></a></div>
-          <div className="hero-note"><div className="avatar-stack"><span>✳</span><span>✳</span><span>✳</span></div><span>{t('oneStep')}<br /><b>{t('atPace')}</b></span></div>
-        </MotionReveal>
         <MotionReveal className="hero-art-reveal" delay={0.12}>
           <div className="hero-art photo-banner" role="region" aria-label={t('slideRegion')} aria-roledescription="carousel" onMouseEnter={() => setSliderPaused(true)} onMouseLeave={() => setSliderPaused(false)} onFocus={() => setSliderPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSliderPaused(false); }}>
-            {heroSlides.map((slide, index) => <figure className={`banner-photo${activeSlide === index ? ' active' : ''}`} key={slide.image} aria-hidden={activeSlide !== index}><img src={slide.image} alt={slide.alt} /><figcaption>{slide.caption}</figcaption></figure>)}
+            {heroSlides.map((slide, index) => <figure className={`banner-photo${activeSlide === index ? ' active' : ''}`} key={slide.image} aria-hidden={activeSlide !== index}><img src={slide.image} alt={slide.alt} /></figure>)}
             <HeroDepth />
             <div className="slider-controls"><button type="button" aria-label={t('previousPhoto')} onClick={() => moveSlide(-1)}><ChevronLeft size={18} /></button><div className="slider-dots">{heroSlides.map((slide, index) => <button type="button" key={slide.image} className={activeSlide === index ? 'active' : ''} aria-label={t('showPhoto', { number: index + 1 })} aria-pressed={activeSlide === index} onClick={() => setActiveSlide(index)} />)}</div><button type="button" aria-label={t('nextPhoto')} onClick={() => moveSlide(1)}><ChevronRight size={18} /></button></div>
           </div>

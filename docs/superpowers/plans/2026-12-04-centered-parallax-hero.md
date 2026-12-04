@@ -23,7 +23,7 @@
 - Modify: `src/main.jsx`
 - Modify: `src/style.css`
 
-- [ ] **Step 1: Remove the hero copy block and slide captions**
+- [x] **Step 1: Remove the hero copy block and slide captions**
 
 Replace the current hero section with the following structure. Keep the existing mouse/focus pause handlers and carousel button handlers:
 
@@ -68,7 +68,7 @@ Replace the current hero section with the following structure. Keep the existing
 
 The removed copy includes the eyebrow, headline, supporting paragraph, booking and approach links, and small note. Remove each `figcaption`; do not remove image `alt` text, the navigation booking action, or accessible carousel control labels.
 
-- [ ] **Step 2: Center each slide's image crop**
+- [x] **Step 2: Center each slide's image crop**
 
 In `src/style.css`, change the image rule from:
 
@@ -82,9 +82,22 @@ to:
 .banner-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transform: scale(1.015); transition: transform 7s cubic-bezier(.2, .65, .25, 1); }
 ```
 
-- [ ] **Step 3: Remove unused hero-copy styles**
+Replace the text-support gradient in `.banner-photo::after` with a subtle lower-edge tint that keeps the icon controls legible:
 
-Remove the `.hero-copy`, `.hero h1`, `.hero h1 em`, `.hero-lede`, `.hero-actions`, `.hero-note`, `.avatar-stack`, and `.hero .text-link` rules and their mobile overrides. Remove `.hero-copy` and `.hero h1` from mixed selector lists, but keep the other heading selectors, `.text-link` rules used by event cards, and all carousel/navigation styles.
+```css
+.banner-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(18, 45, 34, .4), transparent 40%);
+  content: '';
+}
+```
+
+Remove the stronger mobile `.banner-photo::after` override so the photos remain bright and centered at every viewport.
+
+- [x] **Step 3: Remove unused hero-copy and caption styles**
+
+Remove the `.hero-copy`, `.hero h1`, `.hero h1 em`, `.hero-lede`, `.hero-actions`, `.hero-note`, `.avatar-stack`, `.hero .text-link`, `.hero .button-dark`, and `.banner-photo figcaption` rules and their mobile overrides. Remove `.hero-copy` and `.hero h1` from mixed selector lists. In the 1000px media query, keep the hero's `min-height` but remove the obsolete grid columns and gap. Keep the other heading selectors, `.text-link` rules used by event cards, and all carousel/navigation styles.
 
 - [ ] **Step 4: Build and commit the text-free centered hero**
 

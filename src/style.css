@@ -127,7 +127,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: clamp(112px, 16vh, 166px) max(36px, calc((100vw - var(--content-width)) / 2)) 82px;
 }
 
-.hero-copy { position: relative; z-index: 5; max-width: 570px; padding-left: 0; }
 .eyebrow, .section-label {
   display: flex;
   align-items: center;
@@ -140,25 +139,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   text-transform: uppercase;
 }
 .eyebrow-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--clay); }
-.hero h1, .portfolio-heading h2, .sessions h2, .public-events h2, .cta-section h2, .booking-page-intro h1, .booking-page-confirmation h1 {
+.portfolio-heading h2, .sessions h2, .public-events h2, .cta-section h2, .booking-page-intro h1, .booking-page-confirmation h1 {
   font-family: var(--display);
   font-weight: 400;
   letter-spacing: -.055em;
 }
-.hero h1 {
-  max-width: 570px;
-  margin: 25px 0 20px;
-  color: var(--white);
-  font-family: 'DM Sans', 'Noto Sans Myanmar', sans-serif;
-  font-size: clamp(72px, 7vw, 104px);
-  font-weight: 700;
-  letter-spacing: -.065em;
-  line-height: .94;
-}
-.hero h1 em { color: #f6cfaa; font-family: inherit; font-style: normal; font-weight: 700; }
 .portfolio-heading h2 em, .sessions h2 em, .public-events h2 em { color: var(--clay); font-weight: 400; }
-.hero-lede { max-width: 390px; margin: 0; color: rgba(255, 254, 250, .88); font-size: clamp(14px, 1.3vw, 17px); line-height: 1.75; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 28px; }
 .button { min-height: 49px; padding: 0 20px; border-radius: 999px; font-size: 12px; font-weight: 600; transition: transform .2s ease, background .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button-dark { background: var(--forest); color: var(--white); }
@@ -167,15 +153,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .button-light:hover { background: var(--white); }
 .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--forest-soft); font-size: 11px; text-decoration: none; }
 .text-link:hover { color: var(--clay); }
-.hero .text-link { color: var(--white); }
-.hero-note { display: flex; align-items: center; gap: 14px; margin-top: 54px; color: var(--white); font-size: 10px; line-height: 1.6; }
-.hero-note b { color: var(--white); font-weight: 600; }
-.hero .button-dark { background: var(--white); color: var(--forest); }
-.hero .button-dark:hover { background: #f6cfaa; }
-.avatar-stack { display: flex; padding-left: 4px; }
-.avatar-stack span { display: grid; width: 29px; height: 29px; place-items: center; margin-left: -5px; border: 2px solid var(--paper); border-radius: 50%; background: var(--leaf-pale); color: var(--forest); font-size: 11px; }
-.avatar-stack span:nth-child(2) { background: var(--clay-pale); }
-.avatar-stack span:nth-child(3) { background: #e6d9bb; }
 .hero-art-reveal { position: absolute; z-index: 0; inset: 0; height: 100%; min-width: 0; }
 .hero-art {
   position: relative;
@@ -190,17 +167,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .photo-banner { display: block; padding: 0; }
 .banner-photo { position: absolute; inset: 0; overflow: hidden; margin: 0; border-radius: inherit; background: var(--leaf-pale); opacity: 0; pointer-events: none; transition: opacity .8s ease; }
 .banner-photo.active { opacity: 1; }
-.banner-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; transform: scale(1.015); transition: transform 7s cubic-bezier(.2, .65, .25, 1); }
+.banner-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transform: scale(1.015); transition: transform 7s cubic-bezier(.2, .65, .25, 1); }
 .banner-photo.active img { transform: scale(1.075); }
 .banner-photo::after {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(18, 45, 34, .88) 0%, rgba(18, 45, 34, .68) 34%, rgba(18, 45, 34, .15) 74%),
-    linear-gradient(0deg, rgba(18, 45, 34, .45), transparent 40%);
+  background: linear-gradient(0deg, rgba(18, 45, 34, .4), transparent 40%);
   content: '';
 }
-.banner-photo figcaption { position: absolute; z-index: 3; right: 190px; bottom: 31px; left: auto; max-width: 34%; color: var(--white); font: italic 19px var(--display); text-align: right; text-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
 .hero-depth { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: auto; transform-style: preserve-3d; }
 .hero-depth::before, .hero-depth::after { position: absolute; z-index: -1; width: 55%; aspect-ratio: 1; border: 1px solid rgba(250, 248, 231, .42); border-radius: 50%; content: ''; }
 .hero-depth::before { top: 12%; right: 2%; }
@@ -445,19 +419,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .booking-lookup-result span, .booking-lookup-empty { color: var(--muted); }
 .booking-lookup-empty { margin: 0; font-size: 12px; line-height: 1.6; }
 
-.hero-copy, .hero-art-reveal, .ticker-reveal, .portfolio-heading, .portfolio-card-reveal, .certificates-heading, .certificate-reveal, .sessions-heading, .offering-reveal, .public-events-reveal, .quote-reveal, .cta-reveal, .footer-reveal { min-width: 0; }
+.hero-art-reveal, .ticker-reveal, .portfolio-heading, .portfolio-card-reveal, .certificates-heading, .certificate-reveal, .sessions-heading, .offering-reveal, .public-events-reveal, .quote-reveal, .cta-reveal, .footer-reveal { min-width: 0; }
 
 html[lang='my'] body { font-family: 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', sans-serif; line-height: 1.8; }
-html[lang='my'] .hero h1, html[lang='my'] .portfolio-heading h2, html[lang='my'] .sessions h2, html[lang='my'] .public-events h2, html[lang='my'] .cta-section h2, html[lang='my'] .booking-page-intro h1, html[lang='my'] .booking-page-confirmation h1, html[lang='my'] .portfolio-card h3, html[lang='my'] .certificates-heading h3 { font-family: 'Noto Serif Myanmar', 'Myanmar Text', 'Padauk', serif; line-height: 1.5; letter-spacing: 0; }
-html[lang='my'] .hero h1 { font-family: 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', sans-serif; font-weight: 700; line-height: 1.45; }
+html[lang='my'] .portfolio-heading h2, html[lang='my'] .sessions h2, html[lang='my'] .public-events h2, html[lang='my'] .cta-section h2, html[lang='my'] .booking-page-intro h1, html[lang='my'] .booking-page-confirmation h1, html[lang='my'] .portfolio-card h3, html[lang='my'] .certificates-heading h3 { font-family: 'Noto Serif Myanmar', 'Myanmar Text', 'Padauk', serif; line-height: 1.5; letter-spacing: 0; }
 
 @media (max-width: 1000px) {
   .wrap { width: min(var(--content-width), calc(100% - 48px)); }
   .nav { gap: 16px; }
   .nav-links { gap: 15px; }
   .nav-socials { display: none; }
-  .hero { grid-template-columns: .9fr 1.1fr; gap: 36px; min-height: 630px; }
-  .hero h1 { font-size: clamp(62px, 8vw, 82px); }
+  .hero { min-height: 630px; }
   .portfolio-grid { grid-template-columns: 1fr 1fr; }
   .events-card { grid-column: 1 / -1; min-height: 320px; }
   .event-photo { height: 180px; }
@@ -475,18 +447,8 @@ html[lang='my'] .hero h1 { font-family: 'Noto Sans Myanmar', 'Myanmar Text', 'Pa
   .nav-lookup { align-self: flex-start; padding: 6px 0; }
   .nav-cta { justify-content: space-between; }
   .hero { display: block; min-height: max(680px, 78svh); padding: 116px 20px 82px; }
-  .hero-copy { max-width: 520px; padding: 0; }
   .hero-art-reveal { position: absolute; inset: 0; height: 100%; }
   .hero-art { height: 100%; }
-  .banner-photo::after {
-    background:
-      linear-gradient(180deg, rgba(18, 45, 34, .78), rgba(18, 45, 34, .28) 65%, rgba(18, 45, 34, .48)),
-      linear-gradient(90deg, rgba(18, 45, 34, .38), transparent);
-  }
-  .banner-photo figcaption { right: 115px; bottom: 22px; left: auto; max-width: 32%; font-size: 16px; }
-  .hero h1 { max-width: 600px; margin-top: 20px; font-size: clamp(56px, 12.5vw, 82px); letter-spacing: -.055em; line-height: .98; }
-  .hero-lede { max-width: 510px; font-size: 14px; }
-  .hero-note { margin-top: 34px; }
   .hero-art { height: min(112vw, 520px); border-radius: 45% 45% 16px 16px / 34% 34% 16px 16px; }
   .hero-depth { pointer-events: none; opacity: .78; }
   .hero-depth-orbit { width: 29%; }
@@ -549,10 +511,7 @@ html[lang='my'] .hero h1 { font-family: 'Noto Sans Myanmar', 'Myanmar Text', 'Pa
 
 @media (max-width: 440px) {
   .hero { padding-top: 116px; }
-  .hero h1 { font-size: clamp(50px, 15vw, 61px); }
-  .hero-actions { align-items: flex-start; flex-direction: column; gap: 14px; }
   .hero-art { height: 100%; }
-  .banner-photo figcaption { right: 105px; bottom: 22px; left: auto; max-width: 38%; font-size: 15px; }
   .slider-controls { right: 9px; bottom: 9px; gap: 4px; padding: 4px; }
   .slider-controls > button { width: 26px; height: 26px; }
   .portfolio-card { min-height: 290px; }
