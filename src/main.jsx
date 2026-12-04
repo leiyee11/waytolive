@@ -280,7 +280,7 @@ function App() {
     </header>
 
     <main>
-      <section className="hero wrap" id="home">
+      <section className="hero" id="home">
         <MotionReveal className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> {t('eyebrow')}</div>
           <h1>{t('heroTitle')}<br /><em>{t('heroYourself')}</em></h1>
