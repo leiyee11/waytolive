@@ -13,7 +13,7 @@ Redesign the public landing page, including its navigation, hero, content sectio
 Present the existing material as a guided wellbeing journey:
 
 1. Compact navigation with session booking and customer lookup actions.
-2. Immersive split hero with a layered botanical/landscape motif and the primary booking action.
+2. Full-bleed cinematic hero with overlaid copy, a layered botanical/landscape motif, and the primary booking action.
 3. Brief practice/trust band.
 4. May’s story, training, and certificates.
 5. Session offerings and upcoming community events.
@@ -25,6 +25,10 @@ Use the existing photography and translated copy where applicable. Reorganize an
 ## Visual system
 
 Use warm ivory, deep forest/charcoal, muted leaf green, and restrained clay accents. Pair oversized serif display typography with compact sans-serif labels, generous whitespace, and asymmetric image/text compositions. Avoid repeating the current uniform card-grid treatment; use varied section compositions while keeping session information scannable and booking actions clear. Apply the same palette and typography to booking and lookup screens.
+
+## Hero banner iteration
+
+Use the existing carousel as a full-viewport-width cinematic photo stage. Layer the hero copy and booking actions on the left over a forest-tinted gradient for contrast; position the slide caption separately from the copy and keep carousel controls at the lower right. Retain the subtle CSS 3D botanical overlay. On mobile, keep the full-bleed image, move the copy toward the top, and strengthen the gradient. Preserve the existing carousel and reduced-motion behavior.
 
 ## Motion and interaction
 
