@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 
-export default function HeroDepth() {
+export default function HeroDepth({ children }) {
   const reduceMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -25,18 +25,21 @@ export default function HeroDepth() {
     pointerY.set(0);
   }
 
-  const primaryLayerStyle = reduceMotion ? {} : { x, y, rotateX, rotateY };
-  const firstLeafStyle = reduceMotion ? {} : { x: leafX, y: leafY };
-  const secondLeafStyle = reduceMotion ? {} : { x: leafTwoX, y: leafTwoY };
+  const photoPlaneStyle = reduceMotion ? {} : { x, y, z: -28, rotateX, rotateY, scale: 1.06 };
+  const orbitStyle = reduceMotion ? {} : { x, y, z: 42, rotateX, rotateY };
+  const firstLeafStyle = reduceMotion ? {} : { x: leafX, y: leafY, z: 58 };
+  const secondLeafStyle = reduceMotion ? {} : { x: leafTwoX, y: leafTwoY, z: 36 };
 
   return (
     <div
       className="hero-depth"
-      aria-hidden="true"
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
     >
-      <motion.span className="hero-depth-orbit" style={primaryLayerStyle} />
+      <motion.div className="hero-depth-photo-plane" style={photoPlaneStyle}>
+        {children}
+      </motion.div>
+      <motion.span className="hero-depth-orbit" style={orbitStyle} />
       <motion.span className="hero-depth-leaf hero-depth-leaf-one" style={firstLeafStyle} />
       <motion.span className="hero-depth-leaf hero-depth-leaf-two" style={secondLeafStyle} />
     </div>

@@ -99,7 +99,7 @@ Remove the stronger mobile `.banner-photo::after` override so the photos remain 
 
 Remove the `.hero-copy`, `.hero h1`, `.hero h1 em`, `.hero-lede`, `.hero-actions`, `.hero-note`, `.avatar-stack`, `.hero .text-link`, `.hero .button-dark`, and `.banner-photo figcaption` rules and their mobile overrides. Remove `.hero-copy` and `.hero h1` from mixed selector lists. In the 1000px media query, keep the hero's `min-height` but remove the obsolete grid columns and gap. Keep the other heading selectors, `.text-link` rules used by event cards, and all carousel/navigation styles.
 
-- [ ] **Step 4: Build and commit the text-free centered hero**
+- [x] **Step 4: Build and commit the text-free centered hero**
 
 Run: `npm run build`
 
@@ -123,7 +123,7 @@ git commit -m "style: center text-free hero carousel"
 - Modify: `src/HeroDepth.jsx`
 - Modify: `src/style.css`
 
-- [ ] **Step 1: Make `HeroDepth` wrap the slide figures**
+- [x] **Step 1: Make `HeroDepth` wrap the slide figures**
 
 Move the slide map from directly inside `.hero-art` into `<HeroDepth>`:
 
@@ -143,7 +143,7 @@ Move the slide map from directly inside `.hero-art` into `<HeroDepth>`:
 
 Keep `.slider-controls` as a sibling after `<HeroDepth>` so the controls do not move with the photos.
 
-- [ ] **Step 2: Apply separate Motion transforms to the photo and botanical layers**
+- [x] **Step 2: Apply separate Motion transforms to the photo and botanical layers**
 
 Update `src/HeroDepth.jsx` to accept `children`, remove `aria-hidden` from the wrapper so active slide alt text remains exposed, and use photo and detail transforms at separate depths:
 
@@ -193,7 +193,7 @@ export default function HeroDepth({ children }) {
 }
 ```
 
-- [ ] **Step 3: Set up the 3D photo plane and layer order**
+- [x] **Step 3: Set up the 3D photo plane and layer order**
 
 In `src/style.css`, give the photo wrapper a small overscan so tilting never exposes empty edges, and keep the botanical details above it:
 
@@ -205,7 +205,7 @@ In `src/style.css`, give the photo wrapper a small overscan so tilting never exp
 
 Keep the existing `.hero-art` perspective, slide crossfade, image zoom, and control stacking. The photo stage's `.hero-art { overflow: hidden }` clips the final scene. Keep `.hero-depth` overflow visible so its child planes retain their 3D depth. In the mobile `.hero-depth` rule, keep `pointer-events: none` but remove `opacity: .78`; the wrapper now contains the photos, so changing its opacity would dim them. Preserve the existing coarse-pointer and `prefers-reduced-motion` rules.
 
-- [ ] **Step 4: Build and smoke-check the photo parallax**
+- [x] **Step 4: Build and smoke-check the photo parallax**
 
 Run: `npm run build`
 

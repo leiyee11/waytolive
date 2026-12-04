@@ -175,12 +175,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: linear-gradient(0deg, rgba(18, 45, 34, .4), transparent 40%);
   content: '';
 }
-.hero-depth { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: auto; transform-style: preserve-3d; }
+.hero-depth { position: absolute; z-index: 2; inset: 0; overflow: visible; pointer-events: auto; transform-style: preserve-3d; }
 .hero-depth::before, .hero-depth::after { position: absolute; z-index: -1; width: 55%; aspect-ratio: 1; border: 1px solid rgba(250, 248, 231, .42); border-radius: 50%; content: ''; }
 .hero-depth::before { top: 12%; right: 2%; }
 .hero-depth::after { top: 19%; right: 9%; width: 42%; border-color: rgba(250, 248, 231, .26); }
+.hero-depth-photo-plane { position: absolute; z-index: 0; inset: -3%; transform-style: preserve-3d; }
 .hero-depth-orbit {
   position: absolute;
+  z-index: 1;
   top: 23%;
   right: 17%;
   width: 25%;
@@ -192,7 +194,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transform-style: preserve-3d;
   backdrop-filter: blur(1px);
 }
-.hero-depth-leaf { position: absolute; width: 12%; height: 28%; border: 1px solid rgba(248, 248, 228, .42); border-radius: 100% 0 100% 0; background: linear-gradient(145deg, rgba(232, 241, 206, .65), rgba(71, 113, 77, .35)); box-shadow: 0 14px 32px rgba(24, 55, 39, .15); }
+.hero-depth-leaf { position: absolute; z-index: 1; width: 12%; height: 28%; border: 1px solid rgba(248, 248, 228, .42); border-radius: 100% 0 100% 0; background: linear-gradient(145deg, rgba(232, 241, 206, .65), rgba(71, 113, 77, .35)); box-shadow: 0 14px 32px rgba(24, 55, 39, .15); }
 .hero-depth-leaf::after { position: absolute; top: 7%; bottom: 7%; left: 50%; width: 1px; background: rgba(250, 248, 231, .55); content: ''; transform: rotate(24deg); }
 .hero-depth-leaf-one { top: 16%; right: 38%; }
 .hero-depth-leaf-two { top: 38%; right: 10%; width: 10%; height: 23%; opacity: .8; }
@@ -450,7 +452,7 @@ html[lang='my'] .portfolio-heading h2, html[lang='my'] .sessions h2, html[lang='
   .hero-art-reveal { position: absolute; inset: 0; height: 100%; }
   .hero-art { height: 100%; }
   .hero-art { height: min(112vw, 520px); border-radius: 45% 45% 16px 16px / 34% 34% 16px 16px; }
-  .hero-depth { pointer-events: none; opacity: .78; }
+  .hero-depth { pointer-events: none; }
   .hero-depth-orbit { width: 29%; }
   .hero-depth-leaf { width: 15%; }
   .ticker { padding: 16px 0; }
