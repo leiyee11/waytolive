@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock3, Facebook, Heart, Instagram, Menu, Music2, Search, Sparkles, X, Youtube } from 'lucide-react';
 import AdminDashboard from './AdminDashboard.jsx';
+import HeroDepth from './HeroDepth.jsx';
+import MotionReveal from './MotionReveal.jsx';
 import './i18n.js';
 import { useTranslation } from 'react-i18next';
 import './style.css';
@@ -188,30 +190,6 @@ function App() {
     return () => window.clearInterval(timer);
   }, [sliderPaused]);
 
-  useEffect(() => {
-    const targets = document.querySelectorAll('.hero-copy,.photo-banner,.portfolio-heading,.portfolio-grid > .portfolio-card,.certificates-heading,.certificate-card,.sessions-heading,.offering,.quote-section,.cta-section,.footer');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      targets.forEach((target) => target.classList.add('is-visible'));
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries, activeObserver) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        activeObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
-
-    targets.forEach((target, index) => {
-      target.style.setProperty('--reveal-delay', `${(index % 3) * 90}ms`);
-      target.classList.add('scroll-reveal');
-      observer.observe(target);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
   function moveSlide(direction) {
     setActiveSlide((current) => (current + direction + heroSlides.length) % heroSlides.length);
   }
@@ -303,45 +281,50 @@ function App() {
 
     <main>
       <section className="hero wrap" id="home">
-        <div className="hero-copy">
+        <MotionReveal className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> {t('eyebrow')}</div>
           <h1>{t('heroTitle')}<br /><em>{t('heroYourself')}</em></h1>
           <p className="hero-lede">{t('heroLead')}</p>
           <div className="hero-actions"><button className="button button-dark" onClick={() => openBooking()}>{t('findSpace')} <ArrowRight size={17} /></button><a className="text-link" href="#way-to-live">{t('approachLink')} <ArrowDown size={14} /></a></div>
           <div className="hero-note"><div className="avatar-stack"><span>✳</span><span>✳</span><span>✳</span></div><span>{t('oneStep')}<br /><b>{t('atPace')}</b></span></div>
-        </div>
-        <div className="hero-art photo-banner" role="region" aria-label={t('slideRegion')} aria-roledescription="carousel" onMouseEnter={() => setSliderPaused(true)} onMouseLeave={() => setSliderPaused(false)} onFocus={() => setSliderPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSliderPaused(false); }}>
-          {heroSlides.map((slide, index) => <figure className={`banner-photo${activeSlide === index ? ' active' : ''}`} key={slide.image} aria-hidden={activeSlide !== index}><img src={slide.image} alt={slide.alt} /><figcaption>{slide.caption}</figcaption></figure>)}
-          <div className="slider-controls"><button type="button" aria-label={t('previousPhoto')} onClick={() => moveSlide(-1)}><ChevronLeft size={18} /></button><div className="slider-dots">{heroSlides.map((slide, index) => <button type="button" key={slide.image} className={activeSlide === index ? 'active' : ''} aria-label={t('showPhoto', { number: index + 1 })} aria-pressed={activeSlide === index} onClick={() => setActiveSlide(index)} />)}</div><button type="button" aria-label={t('nextPhoto')} onClick={() => moveSlide(1)}><ChevronRight size={18} /></button></div>
-        </div>
+        </MotionReveal>
+        <MotionReveal className="hero-art-reveal" delay={0.12}>
+          <div className="hero-art photo-banner" role="region" aria-label={t('slideRegion')} aria-roledescription="carousel" onMouseEnter={() => setSliderPaused(true)} onMouseLeave={() => setSliderPaused(false)} onFocus={() => setSliderPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSliderPaused(false); }}>
+            {heroSlides.map((slide, index) => <figure className={`banner-photo${activeSlide === index ? ' active' : ''}`} key={slide.image} aria-hidden={activeSlide !== index}><img src={slide.image} alt={slide.alt} /><figcaption>{slide.caption}</figcaption></figure>)}
+            <HeroDepth />
+            <div className="slider-controls"><button type="button" aria-label={t('previousPhoto')} onClick={() => moveSlide(-1)}><ChevronLeft size={18} /></button><div className="slider-dots">{heroSlides.map((slide, index) => <button type="button" key={slide.image} className={activeSlide === index ? 'active' : ''} aria-label={t('showPhoto', { number: index + 1 })} aria-pressed={activeSlide === index} onClick={() => setActiveSlide(index)} />)}</div><button type="button" aria-label={t('nextPhoto')} onClick={() => moveSlide(1)}><ChevronRight size={18} /></button></div>
+          </div>
+        </MotionReveal>
       </section>
 
-      <section className="ticker" aria-label={t('tickerLabel')}><div className="ticker-track"><span>{t('ticker1')}</span><b>✳</b><span>{t('ticker2')}</span><b>✳</b><span>{t('ticker3')}</span><b>✳</b><span>{t('ticker1')}</span></div></section>
+      <MotionReveal className="ticker-reveal">
+        <section className="ticker" aria-label={t('tickerLabel')}><div className="ticker-track"><span>{t('ticker1')}</span><b>✳</b><span>{t('ticker2')}</span><b>✳</b><span>{t('ticker3')}</span><b>✳</b><span>{t('ticker1')}</span></div></section>
+      </MotionReveal>
 
       <section className="portfolio section" id="way-to-live">
-        <div className="wrap"><div className="portfolio-heading"><div><div className="section-label">{t('personBehind')} <span>↘</span></div><h2>{t('aboutWay')} <em>{t('practice')}</em></h2></div><p>{t('practiceIntro')}</p></div>
+        <div className="wrap"><MotionReveal className="portfolio-heading"><div><div className="section-label">{t('personBehind')} <span>↘</span></div><h2>{t('aboutWay')} <em>{t('practice')}</em></h2></div><p>{t('practiceIntro')}</p></MotionReveal>
           <div className="portfolio-grid">
-            <article className="portfolio-card personal-card" id="about"><span className="portfolio-index">01 / {t('personal')}</span><div className="portrait-mark">m.</div><h3>{t('hiMay')}</h3><p>{t('bio')}</p><div className="personal-facts"><span>{t('basedIn')} <b>{t('location')}</b></span><span>{t('workingIn')} <b>{t('counsellingMeditation')}</b></span></div></article>
-            <article className="portfolio-card credentials-card"><span className="portfolio-index">02 / {t('learning')}</span><h3>{t('grounded')}</h3><p>{t('training')}</p><ul className="credential-list"><li><span>✳</span><div><b>{t('reiki')}</b><small>{t('reikiCert')}</small></div></li><li><span>✳</span><div><b>{t('prana')}</b><small>{t('pranaCert')}</small></div></li></ul></article>
-            <article className="portfolio-card events-card"><span className="portfolio-index">03 / {t('community')}</span><figure className="event-photo"><img src="/images/may-community-session.jpg" alt="May speaking with participants during an outdoor group session" /></figure><h3>{t('makingSpace')}<br /><em>{t('together')}</em></h3><p>{t('groupText')}</p><div className="event-tags"><span>{t('communitySession')}</span><span>{t('groupPractice')}</span></div></article>
+            <MotionReveal className="portfolio-card-reveal"><article className="portfolio-card personal-card" id="about"><span className="portfolio-index">01 / {t('personal')}</span><div className="portrait-mark">m.</div><h3>{t('hiMay')}</h3><p>{t('bio')}</p><div className="personal-facts"><span>{t('basedIn')} <b>{t('location')}</b></span><span>{t('workingIn')} <b>{t('counsellingMeditation')}</b></span></div></article></MotionReveal>
+            <MotionReveal className="portfolio-card-reveal" delay={0.08}><article className="portfolio-card credentials-card"><span className="portfolio-index">02 / {t('learning')}</span><h3>{t('grounded')}</h3><p>{t('training')}</p><ul className="credential-list"><li><span>✳</span><div><b>{t('reiki')}</b><small>{t('reikiCert')}</small></div></li><li><span>✳</span><div><b>{t('prana')}</b><small>{t('pranaCert')}</small></div></li></ul></article></MotionReveal>
+            <MotionReveal className="portfolio-card-reveal" delay={0.16}><article className="portfolio-card events-card"><span className="portfolio-index">03 / {t('community')}</span><figure className="event-photo"><img src="/images/may-community-session.jpg" alt="May speaking with participants during an outdoor group session" /></figure><h3>{t('makingSpace')}<br /><em>{t('together')}</em></h3><p>{t('groupText')}</p><div className="event-tags"><span>{t('communitySession')}</span><span>{t('groupPractice')}</span></div></article></MotionReveal>
           </div>
-          <div className="certificates-heading"><div><div className="section-label">{t('certificates')} <span>↘</span></div><h3>{t('learningHonoured')} <em>{t('honoured')}</em></h3></div><p>{t('certIntro')}</p></div>
-          <div className="certificates-grid">{certificates.map((certificate) => <article className="certificate-card" key={certificate.title}><h4>{certificate.title}</h4><time dateTime={certificate.dateTime}>{certificate.date}</time><span className="certificate-organization">{certificate.organization}</span></article>)}</div>
+          <MotionReveal className="certificates-heading"><div><div className="section-label">{t('certificates')} <span>↘</span></div><h3>{t('learningHonoured')} <em>{t('honoured')}</em></h3></div><p>{t('certIntro')}</p></MotionReveal>
+          <div className="certificates-grid">{certificates.map((certificate, index) => <MotionReveal className="certificate-reveal" key={certificate.title} delay={(index % 3) * 0.08}><article className="certificate-card"><h4>{certificate.title}</h4><time dateTime={certificate.dateTime}>{certificate.date}</time><span className="certificate-organization">{certificate.organization}</span></article></MotionReveal>)}</div>
         </div>
       </section>
 
-      <section className="sessions section" id="sessions"><div className="wrap"><div className="sessions-heading"><div><div className="section-label">{t('waysWork')} <span>↘</span></div><h2>{t('placeBegin')} <em>{t('begin')}</em></h2></div><div className="sessions-tools"><p>{t('sessionsIntro')}</p><label className="session-search"><Search size={17} aria-hidden="true" /><input type="search" value={sessionSearch} onChange={(event) => setSessionSearch(event.target.value)} placeholder={t('sessionSearch')} aria-label={t('sessionSearch')} /></label></div></div>
-        {filteredOfferings.length ? <div className="offerings">{filteredOfferings.map(({ number, title, titleKey, type, typeKey, copy, copyKey, duration, price: rateLabel, priceNote, myanmarPrice, icon: Icon }) => <article className="offering" key={number}><div className="offering-top"><span>{number}</span><Icon size={19} strokeWidth={1.5} /></div><div className="offering-type">{t(typeKey)}</div><h3>{t(titleKey)}</h3><p>{t(copyKey)}</p><div className="offering-bottom"><div className="offering-rate"><span>{duration}</span><b>{rateLabel}</b>{priceNote && <small>{priceNote}</small>}{myanmarPrice && <small>{myanmarPrice}</small>}</div><button aria-label={t('bookingService', { service: t(titleKey) })} onClick={() => openBooking(title)}><ArrowUpRight size={18} /></button></div></article>)}</div> : <p className="session-search-empty">{t('noSessionsFound')}</p>}
+      <section className="sessions section" id="sessions"><div className="wrap"><MotionReveal className="sessions-heading"><div><div className="section-label">{t('waysWork')} <span>↘</span></div><h2>{t('placeBegin')} <em>{t('begin')}</em></h2></div><div className="sessions-tools"><p>{t('sessionsIntro')}</p><label className="session-search"><Search size={17} aria-hidden="true" /><input type="search" value={sessionSearch} onChange={(event) => setSessionSearch(event.target.value)} placeholder={t('sessionSearch')} aria-label={t('sessionSearch')} /></label></div></MotionReveal>
+        {filteredOfferings.length ? <div className="offerings">{filteredOfferings.map(({ number, title, titleKey, type, typeKey, copy, copyKey, duration, price: rateLabel, priceNote, myanmarPrice, icon: Icon }, index) => <MotionReveal className="offering-reveal" key={number} delay={(index % 3) * 0.08}><article className="offering"><div className="offering-top"><span>{number}</span><Icon size={19} strokeWidth={1.5} /></div><div className="offering-type">{t(typeKey)}</div><h3>{t(titleKey)}</h3><p>{t(copyKey)}</p><div className="offering-bottom"><div className="offering-rate"><span>{duration}</span><b>{rateLabel}</b>{priceNote && <small>{priceNote}</small>}{myanmarPrice && <small>{myanmarPrice}</small>}</div><button aria-label={t('bookingService', { service: t(titleKey) })} onClick={() => openBooking(title)}><ArrowUpRight size={18} /></button></div></article></MotionReveal>)}</div> : <p className="session-search-empty">{t('noSessionsFound')}</p>}
       </div></section>
 
-      {upcomingEvents.length > 0 && <section className="public-events section"><div className="wrap"><div className="section-label">{t('gather')} <span>↘</span></div><h2>{t('upcoming')} <em>{t('events')}</em></h2><div className="public-event-grid">{upcomingEvents.map((item) => <article className="public-event-card" key={item.id}><span className="event-date">{formatEventDate(item.starts_at)}</span><h3>{item.title}</h3>{item.location && <p className="event-location">{item.location}</p>}{item.description && <p>{item.description}</p>}<button className="text-link" onClick={() => openBooking(offerings[3].title)}>{t('askEvent')} <ArrowRight size={15} /></button></article>)}</div></div></section>}
+      {upcomingEvents.length > 0 && <MotionReveal className="public-events-reveal"><section className="public-events section"><div className="wrap"><div className="section-label">{t('gather')} <span>↘</span></div><h2>{t('upcoming')} <em>{t('events')}</em></h2><div className="public-event-grid">{upcomingEvents.map((item) => <article className="public-event-card" key={item.id}><span className="event-date">{formatEventDate(item.starts_at)}</span><h3>{item.title}</h3>{item.location && <p className="event-location">{item.location}</p>}{item.description && <p>{item.description}</p>}<button className="text-link" onClick={() => openBooking(offerings[3].title)}>{t('askEvent')} <ArrowRight size={15} /></button></article>)}</div></div></section></MotionReveal>}
 
-      <section className="quote-section wrap" id="about-may"><div className="quote-mark">“</div><div><div className="section-label">{t('quoteLabel')}</div><blockquote>{t('quote')}</blockquote><div className="quote-author"><span className="may-avatar">m.</span><span><b>May</b><small>{t('therapist')}</small></span></div></div><div className="quote-flower">✳</div></section>
+      <MotionReveal className="quote-reveal"><section className="quote-section wrap" id="about-may"><div className="quote-mark">“</div><div><div className="section-label">{t('quoteLabel')}</div><blockquote>{t('quote')}</blockquote><div className="quote-author"><span className="may-avatar">m.</span><span><b>May</b><small>{t('therapist')}</small></span></div></div><div className="quote-flower">✳</div></section></MotionReveal>
 
-      <section className="cta-section"><div className="cta-orb orb-one" /><div className="cta-orb orb-two" /><div className="cta-inner"><div className="eyebrow light"><span className="eyebrow-dot" /> {t('ready')}</div><h2>{t('startHere')}<br /><em>{t('here')}</em></h2><p>{t('startText')}</p><button className="button button-light" onClick={() => openBooking(offerings[3].title)}>{t('firstChat')} <ArrowRight size={17} /></button></div><span className="cta-spark">✳</span></section>
+      <MotionReveal className="cta-reveal"><section className="cta-section"><div className="cta-orb orb-one" /><div className="cta-orb orb-two" /><div className="cta-inner"><div className="eyebrow light"><span className="eyebrow-dot" /> {t('ready')}</div><h2>{t('startHere')}<br /><em>{t('here')}</em></h2><p>{t('startText')}</p><button className="button button-light" onClick={() => openBooking(offerings[3].title)}>{t('firstChat')} <ArrowRight size={17} /></button></div><span className="cta-spark">✳</span></section></MotionReveal>
     </main>
 
-    <footer className="footer wrap"><a className="brand" href="#home"><span className="brand-mark">w.</span><span>way to live</span></a><span className="footer-note">{t('footerNote')}</span><div className="footer-socials"><a href="https://www.facebook.com/thewaytolive8" target="_blank" rel="noreferrer" aria-label="Way to Live on Facebook"><Facebook /></a><a href="https://www.instagram.com/thewaytolive8/" target="_blank" rel="noreferrer" aria-label="Way to Live on Instagram"><Instagram /></a><a href="https://www.youtube.com/@TheWayToLive-88" target="_blank" rel="noreferrer" aria-label="Way to Live on YouTube"><Youtube /></a><a href="https://www.tiktok.com/@thewaytolivebymay?lang=en" target="_blank" rel="noreferrer" aria-label="Way to Live on TikTok"><Music2 /></a></div><span className="copyright">{t('copyright')}</span><button className="dashboard-link customer-booking-link" onClick={openBookingLookup}>{t('findMyBooking')}</button><a className="dashboard-link" href="/admin">{t('dashboard')}</a></footer>
+    <MotionReveal className="footer-reveal"><footer className="footer wrap"><a className="brand" href="#home"><span className="brand-mark">w.</span><span>way to live</span></a><span className="footer-note">{t('footerNote')}</span><div className="footer-socials"><a href="https://www.facebook.com/thewaytolive8" target="_blank" rel="noreferrer" aria-label="Way to Live on Facebook"><Facebook /></a><a href="https://www.instagram.com/thewaytolive8/" target="_blank" rel="noreferrer" aria-label="Way to Live on Instagram"><Instagram /></a><a href="https://www.youtube.com/@TheWayToLive-88" target="_blank" rel="noreferrer" aria-label="Way to Live on YouTube"><Youtube /></a><a href="https://www.tiktok.com/@thewaytolivebymay?lang=en" target="_blank" rel="noreferrer" aria-label="Way to Live on TikTok"><Music2 /></a></div><span className="copyright">{t('copyright')}</span><button className="dashboard-link customer-booking-link" onClick={openBookingLookup}>{t('findMyBooking')}</button><a className="dashboard-link" href="/admin">{t('dashboard')}</a></footer></MotionReveal>
 
     {bookingLookupOpen && <main className="booking-page">
       <header className="booking-page-header"><a className="brand" href="#home" onClick={(event) => { event.preventDefault(); setBookingLookupOpen(false); }}><span className="brand-mark">w.</span><span>way to live</span></a><div className="booking-page-step">{t('bookingLookup')}</div><button className="booking-page-close" aria-label={t('closeBooking')} onClick={() => setBookingLookupOpen(false)}><X size={20} /></button></header>
