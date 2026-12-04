@@ -24,11 +24,15 @@ Use the existing photography and translated copy where applicable. Reorganize an
 
 ## Visual system
 
-Use warm ivory, deep forest/charcoal, muted leaf green, and restrained clay accents. Pair oversized serif display typography with compact sans-serif labels, generous whitespace, and asymmetric image/text compositions. Avoid repeating the current uniform card-grid treatment; use varied section compositions while keeping session information scannable and booking actions clear. Apply the same palette and typography to booking and lookup screens.
+Use warm ivory, deep forest/charcoal, muted leaf green, and restrained clay accents. Pair serif display typography in the content sections with a compact sans-serif hero headline and labels, generous whitespace, and asymmetric image/text compositions. Avoid repeating the current uniform card-grid treatment; use varied section compositions while keeping session information scannable and booking actions clear. Apply the same palette and typography to booking and lookup screens.
 
 ## Hero banner iteration
 
 Use the existing carousel as a full-viewport-width cinematic photo stage. Layer the hero copy and booking actions on the left over a forest-tinted gradient for contrast; position the slide caption separately from the copy and keep carousel controls at the lower right. Retain the subtle CSS 3D botanical overlay. On mobile, keep the full-bleed image, move the copy toward the top, and strengthen the gradient. Preserve the existing carousel and reduced-motion behavior.
+
+## Hero message typography
+
+Keep the existing English/Myanmar headline, supporting copy, and carousel unchanged. Set the banner headline in a bold modern sans-serif using the existing DM Sans and Myanmar font fallbacks, with compact line height and tight tracking. Keep the emphasized second line bold in pale clay; retain a lighter, narrower supporting line for contrast and legibility. Scale the typography responsively.
 
 ## Motion and interaction
 
