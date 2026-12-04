@@ -231,7 +231,7 @@ curl -fsS http://127.0.0.1:5180/src/style.css | grep -q 'object-position: center
 
 Expected: all commands exit successfully. Stop the Vite process after the smoke check.
 
-- [ ] **Step 5: Commit the 3D parallax update**
+- [x] **Step 5: Commit the 3D parallax update**
 
 ```bash
 git add src/main.jsx src/HeroDepth.jsx src/style.css
