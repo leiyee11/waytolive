@@ -21,14 +21,14 @@
 **Files:**
 - Modify: `src/style.css`
 
-- [ ] **Step 1: Change the desktop headline to bold modern sans**
+- [x] **Step 1: Change the desktop headline to bold modern sans**
 
 Update the `.hero h1` and `.hero h1 em` rules:
 
 ```css
 .hero h1 {
   font-family: 'DM Sans', 'Noto Sans Myanmar', sans-serif;
-  font-size: clamp(72px, 8vw, 116px);
+  font-size: clamp(72px, 7vw, 104px);
   font-weight: 700;
   letter-spacing: -.065em;
   line-height: .94;
@@ -43,7 +43,7 @@ Update the `.hero h1` and `.hero h1 em` rules:
 
 Keep the existing headline text color white and do not modify any translation values.
 
-- [ ] **Step 2: Tune supporting copy and responsive headline sizing**
+- [x] **Step 2: Tune supporting copy and responsive headline sizing**
 
 Use the following supporting-copy and breakpoint rules:
 
@@ -63,7 +63,7 @@ Use the following supporting-copy and breakpoint rules:
 
 Preserve the current hero spacing, CTA styles, carousel caption, and slider controls.
 
-- [ ] **Step 3: Preserve Myanmar sans typography**
+- [x] **Step 3: Preserve Myanmar sans typography**
 
 The existing `html[lang='my']` heading rule uses a serif Myanmar font. Add a more specific `.hero h1` override after that rule:
 
@@ -78,7 +78,7 @@ html[lang='my'] .hero h1 {
 
 Keep the serif Myanmar font for the other section headings.
 
-- [ ] **Step 4: Build and verify the focused diff**
+- [x] **Step 4: Build and verify the focused diff**
 
 Run: `npm run build`
 
