@@ -9,11 +9,16 @@ import { useTranslation } from 'react-i18next';
 import './style.css';
 
 const offerings = [
-  { number: '01', title: 'One-to-one counselling', titleKey: 'serviceCounselling', type: 'COUNSELLING · DISCUSSION', typeKey: 'serviceCounsellingType', copy: 'A calm, confidential one-hour space to untangle what feels heavy and find your own way forward.', copyKey: 'serviceCounsellingCopy', duration: '1 hour', price: 'Online ฿300 · In-person ฿500', myanmarPrice: 'Myanmar online: 30,000 MMK', icon: Heart },
-  { number: '02', title: 'Breathwork + meditation (private)', titleKey: 'serviceBreathwork', type: 'PRIVATE SESSION', typeKey: 'serviceBreathworkType', copy: 'A private breathwork and meditation session to help you slow down, reconnect, and make room for the present.', copyKey: 'serviceBreathworkCopy', duration: '1.5 hours', price: 'Online ฿500 · In-person ฿700', icon: Sparkles },
-  { number: '03', title: 'Breathwork + meditation (group, up to 5 people)', titleKey: 'serviceGroup', type: 'GROUP SESSION · UP TO 5 PEOPLE', typeKey: 'serviceGroupType', copy: 'Share a guided breathwork and meditation practice with up to four other people.', copyKey: 'serviceGroupCopy', duration: '1.5 hours', price: 'Online ฿1,000 · In-person ฿1,500', priceNote: 'Fixed total for up to 5 people', icon: Sparkles },
-  { number: '04', title: 'The first conversation', titleKey: 'serviceIntro', type: 'FREE · ONLINE ONLY', typeKey: 'serviceIntroType', copy: 'Not sure where to begin? Let’s meet online for a free 20-minute chat and see what feels right.', copyKey: 'serviceIntroCopy', duration: '20 minutes', price: 'Free · Online only', icon: Clock3 },
+  { number: '01', bookingSlug: 'one-to-one-counselling', title: 'One-to-one counselling', titleKey: 'serviceCounselling', type: 'COUNSELLING · DISCUSSION', typeKey: 'serviceCounsellingType', copy: 'A calm, confidential one-hour space to untangle what feels heavy and find your own way forward.', copyKey: 'serviceCounsellingCopy', duration: '1 hour', price: 'Online ฿300 · In-person ฿500', myanmarPrice: 'Myanmar online: 30,000 MMK', icon: Heart },
+  { number: '02', bookingSlug: 'breathwork-private', title: 'Breathwork + meditation (private)', titleKey: 'serviceBreathwork', type: 'PRIVATE SESSION', typeKey: 'serviceBreathworkType', copy: 'A private breathwork and meditation session to help you slow down, reconnect, and make room for the present.', copyKey: 'serviceBreathworkCopy', duration: '1.5 hours', price: 'Online ฿500 · In-person ฿700', icon: Sparkles },
+  { number: '03', bookingSlug: 'breathwork-group', title: 'Breathwork + meditation (group, up to 5 people)', titleKey: 'serviceGroup', type: 'GROUP SESSION · UP TO 5 PEOPLE', typeKey: 'serviceGroupType', copy: 'Share a guided breathwork and meditation practice with up to four other people.', copyKey: 'serviceGroupCopy', duration: '1.5 hours', price: 'Online ฿1,000 · In-person ฿1,500', priceNote: 'Fixed total for up to 5 people', icon: Sparkles },
+  { number: '04', bookingSlug: 'first-conversation', title: 'The first conversation', titleKey: 'serviceIntro', type: 'FREE · ONLINE ONLY', typeKey: 'serviceIntroType', copy: 'Not sure where to begin? Let’s meet online for a free 20-minute chat and see what feels right.', copyKey: 'serviceIntroCopy', duration: '20 minutes', price: 'Free · Online only', icon: Clock3 },
 ];
+
+function requestedBookingService() {
+  const slug = new URLSearchParams(window.location.search).get('service');
+  return offerings.find((offering) => offering.bookingSlug === slug)?.title || null;
+}
 
 const moneyLabel = (amount, currency) => `${currency === 'THB' ? '฿' : 'MMK '}${Number(amount).toLocaleString('en-US')}`;
 function selectedPrice(service, country, format) {
@@ -73,7 +78,7 @@ function monthCalendar(month) {
 
 function App() {
   const { t, i18n } = useTranslation();
-  const [booking, setBooking] = useState(false);
+  const [booking, setBooking] = useState(() => requestedBookingService() !== null);
   const [bookingLookupOpen, setBookingLookupOpen] = useState(false);
   const [lookupEmail, setLookupEmail] = useState('');
   const [lookupCodeSent, setLookupCodeSent] = useState(false);
@@ -82,7 +87,7 @@ function App() {
   const [lookupError, setLookupError] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [sessionSearch, setSessionSearch] = useState('');
-  const [selected, setSelected] = useState(offerings[0].title);
+  const [selected, setSelected] = useState(() => requestedBookingService() || offerings[0].title);
   const [confirmed, setConfirmed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingDate, setBookingDate] = useState('');
