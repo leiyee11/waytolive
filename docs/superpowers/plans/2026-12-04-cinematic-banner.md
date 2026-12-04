@@ -29,11 +29,44 @@ Change only the hero section class from `className="hero wrap"` to `className="h
 
 - [ ] **Step 2: Convert the desktop hero to an edge-to-edge photo stage**
 
-Update the base `.hero` rule to use `width: 100%`, `margin: 0`, `position: relative`, `display: block`, `overflow: hidden`, and `min-height: min(800px, max(620px, calc(100svh - 92px)))`. Set padding to `clamp(112px, 16vh, 166px) max(36px, calc((100vw - var(--content-width)) / 2)) 82px` so copy aligns with the other sections. Position `.hero-art-reveal` absolutely across the full hero (`inset: 0`) and set it to `height: 100%`; make `.hero-art` fill that wrapper with square corners and no card shadow.
+Replace the base split-hero declarations with:
+
+```css
+.hero {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: min(800px, max(620px, calc(100svh - 92px)));
+  margin: 0;
+  overflow: hidden;
+  padding: clamp(112px, 16vh, 166px) max(36px, calc((100vw - var(--content-width)) / 2)) 82px;
+}
+.hero-art-reveal { position: absolute; z-index: 0; inset: 0; height: 100%; }
+.hero-art { height: 100%; border-radius: 0; box-shadow: none; }
+```
 
 - [ ] **Step 3: Layer readable copy and carousel details**
 
-Set `.hero-copy` to a positioned layer above the photo (`z-index: 5`) with `max-width: 570px`. Use white for the heading and lede, a pale clay `#f6cfaa` for the emphasized heading, and a white background/forest text for the primary button. Add a left-to-right forest gradient plus a bottom fade on `.banner-photo::after`. Place the photo caption at the lower right with `right: 190px`, `max-width: 34%`, and right-aligned text; keep `.slider-controls` at the lower right above all decorative layers.
+Set the copy and photo overlay to:
+
+```css
+.hero-copy { position: relative; z-index: 5; max-width: 570px; padding-left: 0; }
+.hero h1, .hero-lede, .hero-note { color: var(--white); }
+.hero h1 em { color: #f6cfaa; }
+.hero-lede { color: rgba(255, 254, 250, .88); }
+.hero-note b, .hero .text-link { color: var(--white); }
+.hero .button-dark { background: var(--white); color: var(--forest); }
+.hero .button-dark:hover { background: #f6cfaa; }
+.banner-photo::after {
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(18, 45, 34, .88) 0%, rgba(18, 45, 34, .68) 34%, rgba(18, 45, 34, .15) 74%),
+    linear-gradient(0deg, rgba(18, 45, 34, .45), transparent 40%);
+}
+.banner-photo figcaption { right: 190px; bottom: 31px; left: auto; max-width: 34%; text-align: right; }
+```
+
+Keep `.slider-controls` at the lower right above all decorative layers.
 
 Keep the existing `.hero-depth` between the photo and copy/controls. Do not remove the slideshow `onMouseEnter`, `onFocus`, previous/next buttons, dots, or caption.
 
@@ -44,7 +77,28 @@ Keep the existing `.hero-depth` between the photo and copy/controls. Do not remo
 
 - [ ] **Step 1: Adapt the mobile hero**
 
-At `max-width: 720px`, override the previous stacked split-hero rules: set the full-width banner to `min-height: max(680px, 78svh)` with `padding: 116px 20px 82px`, keep a full-width photo background, strengthen the gradient behind the copy, and keep carousel controls within the image bounds. Preserve the existing smaller heading sizes and wrap the action links on narrow screens.
+At `max-width: 720px`, replace the previous stacked split-hero declarations with:
+
+```css
+@media (max-width: 720px) {
+  .hero { display: block; min-height: max(680px, 78svh); padding: 116px 20px 82px; }
+  .hero-copy { max-width: 520px; padding: 0; }
+  .hero-art-reveal { position: absolute; inset: 0; height: 100%; }
+  .hero-art { height: 100%; }
+  .banner-photo::after {
+    background:
+      linear-gradient(180deg, rgba(18, 45, 34, .78), rgba(18, 45, 34, .28) 65%, rgba(18, 45, 34, .48)),
+      linear-gradient(90deg, rgba(18, 45, 34, .38), transparent);
+  }
+}
+@media (max-width: 440px) {
+  .hero { padding-top: 116px; }
+  .hero-art { height: 100%; }
+  .banner-photo figcaption { right: 105px; bottom: 22px; left: auto; max-width: 38%; font-size: 15px; }
+}
+```
+
+Keep carousel controls within the image bounds, preserve the existing smaller heading sizes, and wrap the action links on narrow screens. The explicit `max-width: 440px` overrides prevent the existing mobile hero height/padding rules from restoring the old split layout.
 
 - [ ] **Step 2: Keep reduced-motion and coarse-pointer fallbacks**
 
