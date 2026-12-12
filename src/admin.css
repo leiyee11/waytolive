@@ -112,6 +112,9 @@
 .admin-primary{color:#fffaf7}
 .google-orb{background:#FFF0E5;color:#E77C32}
 .status-chip{background:#FFF0E5;color:#C95E12}
+.payment-chip.unpaid{background:#f2eeeb;color:#837781}
+.payment-chip.deposit_paid{background:#fef3c7;color:#92400e}
+.payment-chip.paid{background:#dcfce7;color:#166534}
 .time-grid label.checked{background:#FFF0E5;border-color:#FF9346;color:#A94D0A}
 .time-grid label.checked>span{background:#FF9346;border-color:#FF9346}
 .admin-alert.success{background:#FFF0E5;color:#A94D0A}

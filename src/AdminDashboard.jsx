@@ -59,7 +59,21 @@ export default function AdminDashboard() {
     } catch (err) { setError(err.message); }
   }
 
-  useEffect(() => { if (authenticated) refreshDashboard(); }, [authenticated, month]);
+  useEffect(() => {
+    if (!authenticated) return;
+    refreshDashboard();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refreshDashboard();
+    };
+    const interval = window.setInterval(refreshWhenVisible, 15000);
+    window.addEventListener('focus', refreshDashboard);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshDashboard);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [authenticated, month]);
 
   useEffect(() => {
     if (!authenticated || !availabilityDate || tab !== 'Availability') return;
@@ -141,7 +155,7 @@ export default function AdminDashboard() {
   ];
   const availabilityChoices = Array.from(new Set([...choices, ...draftSlots, ...bookedSlots.map((slot) => slot.time)])).sort();
   const bookingQuery = bookingSearch.trim().toLocaleLowerCase();
-  const visibleBookings = bookings.filter((booking) => booking.date.startsWith(month) && (!bookingQuery || [booking.name, booking.email, booking.service, booking.format, booking.country, booking.date, booking.time, booking.status, booking.payment_status, booking.note, booking.participant_count].filter(Boolean).join(' ').toLocaleLowerCase().includes(bookingQuery)));
+  const visibleBookings = bookings.filter((booking) => booking.date.startsWith(month) && (!bookingQuery || [booking.name, booking.email, booking.service, booking.format, booking.country, booking.date, booking.time, booking.status, booking.payment_status, booking.payment_status === 'deposit_paid' ? 'deposit paid' : '', booking.note, booking.participant_count].filter(Boolean).join(' ').toLocaleLowerCase().includes(bookingQuery)));
 
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a href="/" className="admin-brand"><span className="admin-monogram">w.</span><span>way to live<small>STUDIO DASHBOARD</small></span></a><nav>{navItems.map(({ name, icon: Icon }) => <button key={name} className={tab === name ? 'active' : ''} onClick={() => { setTab(name); setError(''); setNotice(''); }}><Icon size={17} />{name}{name === 'Bookings' && summary?.pendingCount > 0 && <i>{summary.pendingCount}</i>}</button>)}</nav><button className="admin-signout" onClick={signOut}><LogOut size={16} /> Sign out</button></aside>
@@ -168,9 +182,15 @@ export default function AdminDashboard() {
 function BookingRow({ booking, onUpdate }) {
   const [amount, setAmount] = useState(String(Number(booking.price_cents / 100).toFixed(2)));
   const [noteOpen, setNoteOpen] = useState(Boolean(booking.note));
+  useEffect(() => {
+    setAmount(String(Number(booking.price_cents / 100).toFixed(2)));
+  }, [booking.price_cents]);
   const currency = booking.currency || 'USD';
   const symbol = currency === 'THB' ? '฿' : currency === 'MMK' ? 'MMK ' : '$';
-  return <article className="booking-row"><div className="booking-row-main"><div className="booking-person"><div className="booking-avatar">{booking.name.slice(0,1).toUpperCase()}</div><div><b>{booking.name}</b><a href={`mailto:${booking.email}`}>{booking.email}</a></div></div><div className="booking-facts"><span>{dateLabel(booking.date)} · {timeLabel(booking.time)}</span><span>{booking.service} · {booking.format} · {booking.country || 'Thailand'}{booking.participant_count > 1 ? ` · ${booking.participant_count} people` : ''}</span></div><div className="booking-selects"><label>Status<select value={booking.status} onChange={(e) => onUpdate(booking,{status:e.target.value})}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label><label>Payment<select value={booking.payment_status} onChange={(e) => onUpdate(booking,{paymentStatus:e.target.value,amount})}><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></label></div></div>{noteOpen && <div className="client-note"><span>CLIENT NOTE</span><p>{booking.note || 'No note provided.'}</p></div>}<div className="booking-row-foot"><span className={`status-chip ${booking.status}`}>{booking.status}</span><span className="sync-state">Calendar: {booking.calendar_sync_status.replaceAll('_',' ')}</span><label className="amount-editor">Sale <span>{symbol}</span><input type="number" min="0" step={currency === 'MMK' ? '1' : '0.01'} value={amount} onChange={(e) => setAmount(e.target.value)} onBlur={() => { if (Number(amount) !== booking.price_cents/100) onUpdate(booking,{amount,paymentStatus:booking.payment_status}); }} /></label>{booking.note && <button className="note-toggle" onClick={() => setNoteOpen(!noteOpen)}>{noteOpen ? 'Hide note' : 'Read client note'}</button>}</div></article>;
+  const paymentChipLabel = booking.payment_status === 'deposit_paid' ? 'deposit paid' : booking.payment_status;
+  const displayName = booking.name && !booking.name.startsWith('Messenger Client') ? booking.name : 'Guest';
+  const displayEmail = booking.email && !booking.email.endsWith('@messenger.waytolive.local') ? booking.email : '';
+  return <article className="booking-row"><div className="booking-row-main"><div className="booking-person"><div className="booking-avatar">{(displayName.slice(0,1) || 'G').toUpperCase()}</div><div><b>{displayName}</b>{displayEmail && <a href={`mailto:${displayEmail}`}>{displayEmail}</a>}</div></div><div className="booking-facts"><span>{dateLabel(booking.date)} · {timeLabel(booking.time)}</span><span>{booking.service} · {booking.format} · {booking.country || 'Thailand'}{booking.participant_count > 1 ? ` · ${booking.participant_count} people` : ''}</span></div><div className="booking-selects"><label>Status<select value={booking.status} onChange={(e) => onUpdate(booking,{status:e.target.value})}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label><label>Payment<select value={booking.payment_status} onChange={(e) => onUpdate(booking,{paymentStatus:e.target.value,amount})}><option value="unpaid">Unpaid</option><option value="deposit_paid">Deposit paid</option><option value="paid">Paid</option></select></label></div></div>{noteOpen && <div className="client-note"><span>CLIENT NOTE</span><p>{booking.note || 'No note provided.'}</p></div>}<div className="booking-row-foot"><span className={`status-chip ${booking.status}`}>{booking.status}</span><span className={`status-chip payment-chip ${booking.payment_status}`}>{paymentChipLabel}</span><span className="sync-state">Calendar: {booking.calendar_sync_status.replaceAll('_',' ')}</span><label className="amount-editor">Sale <span>{symbol}</span><input type="number" min="0" step={currency === 'MMK' ? '1' : '0.01'} value={amount} onChange={(e) => setAmount(e.target.value)} onBlur={() => { if (Number(amount) !== booking.price_cents/100) onUpdate(booking,{amount,paymentStatus:booking.payment_status}); }} /></label>{booking.note && <button className="note-toggle" onClick={() => setNoteOpen(!noteOpen)}>{noteOpen ? 'Hide note' : 'Read client note'}</button>}</div></article>;
 }
 
 function Empty({ message }) { return <div className="admin-empty">{message}</div>; }

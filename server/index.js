@@ -84,7 +84,7 @@ db.exec(`
     country TEXT NOT NULL DEFAULT 'Thailand',
     currency TEXT NOT NULL DEFAULT 'USD',
     participant_count INTEGER NOT NULL DEFAULT 1,
-    payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','paid')),
+    payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','deposit_paid','paid')),
     paid_at TEXT,
     calendar_event_id TEXT,
     calendar_sync_status TEXT NOT NULL DEFAULT 'not_connected',
@@ -141,6 +141,62 @@ const bookingColumns = new Set(db.prepare('PRAGMA table_info(bookings)').all().m
 if (!bookingColumns.has('country')) db.exec("ALTER TABLE bookings ADD COLUMN country TEXT NOT NULL DEFAULT 'Thailand'");
 if (!bookingColumns.has('currency')) db.exec("ALTER TABLE bookings ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'");
 if (!bookingColumns.has('participant_count')) db.exec('ALTER TABLE bookings ADD COLUMN participant_count INTEGER NOT NULL DEFAULT 1');
+
+function ensureDepositPaymentStatusConstraint() {
+  const tableSql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='bookings'").get()?.sql || '';
+  if (!tableSql || tableSql.includes("'deposit_paid'")) return;
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    db.exec(`
+      BEGIN IMMEDIATE;
+      CREATE TABLE bookings_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        date TEXT NOT NULL,
+        time TEXT NOT NULL,
+        format TEXT NOT NULL CHECK(format IN ('Online','In-person')),
+        service TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','confirmed','completed','cancelled')),
+        price_cents INTEGER NOT NULL DEFAULT 0,
+        country TEXT NOT NULL DEFAULT 'Thailand',
+        currency TEXT NOT NULL DEFAULT 'USD',
+        participant_count INTEGER NOT NULL DEFAULT 1,
+        payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','deposit_paid','paid')),
+        paid_at TEXT,
+        calendar_event_id TEXT,
+        calendar_sync_status TEXT NOT NULL DEFAULT 'not_connected',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      INSERT INTO bookings_new (
+        id, name, email, date, time, format, service, note, status, price_cents,
+        country, currency, participant_count, payment_status, paid_at,
+        calendar_event_id, calendar_sync_status, created_at
+      )
+      SELECT
+        id, name, email, date, time, format, service, note, status, price_cents,
+        country, currency, participant_count, payment_status, paid_at,
+        calendar_event_id, calendar_sync_status, created_at
+      FROM bookings;
+      DROP TABLE bookings;
+      ALTER TABLE bookings_new RENAME TO bookings;
+      CREATE UNIQUE INDEX IF NOT EXISTS unique_active_booking_slot
+        ON bookings(date,time) WHERE status IN ('pending','confirmed');
+      CREATE INDEX IF NOT EXISTS booking_date_idx ON bookings(date,time);
+      CREATE INDEX IF NOT EXISTS booking_paid_idx ON bookings(payment_status,paid_at);
+      COMMIT;
+    `);
+  } catch (error) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw error;
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
+  }
+}
+ensureDepositPaymentStatusConstraint();
+db.exec("UPDATE bookings SET email='' WHERE email LIKE '%@messenger.waytolive.local'");
+db.exec("UPDATE bookings SET name='Guest' WHERE name LIKE 'Messenger Client%'");
 
 function todayLocalISO() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -323,9 +379,12 @@ async function addCalendarHold(booking) {
   const token = await getGoogleAccessToken();
   if (!token) return null;
   const end = addMinutes(booking.date, booking.time, durationFor(booking.service));
+  const confirmed = booking.status === 'confirmed' || booking.status === 'completed';
   const payload = {
-    summary: 'Way to Live · Session request',
-    description: `Pending ${booking.format.toLowerCase()} session request. Review in the Way to Live dashboard.`,
+    summary: confirmed ? 'Way to Live · Session' : 'Way to Live · Session request',
+    description: confirmed
+      ? `Confirmed ${booking.format.toLowerCase()} session. Review in the Way to Live dashboard.`
+      : `Pending ${booking.format.toLowerCase()} session request. Review in the Way to Live dashboard.`,
     start: { dateTime: `${booking.date}T${booking.time}:00+07:00`, timeZone: TZ },
     end: { dateTime: end.toISOString(), timeZone: TZ },
     transparency: 'opaque',
@@ -348,6 +407,37 @@ async function updateCalendarHold(booking) {
   }
 }
 
+const SERVICE_SLUGS = {
+  'one-to-one-counselling': 'One-to-one counselling',
+  'breathwork-private': 'Breathwork + meditation (private)',
+  'breathwork-group': 'Breathwork + meditation (group, up to 5 people)',
+  'first-conversation': 'The first conversation',
+};
+function resolveServiceName(serviceInput, serviceIdInput) {
+  if (typeof serviceInput === 'string' && Object.hasOwn(services, serviceInput)) return serviceInput;
+  if (typeof serviceInput === 'string' && Object.hasOwn(SERVICE_SLUGS, serviceInput)) return SERVICE_SLUGS[serviceInput];
+  if (typeof serviceIdInput === 'string' && Object.hasOwn(SERVICE_SLUGS, serviceIdInput)) return SERVICE_SLUGS[serviceIdInput];
+  return null;
+}
+function extractSyncToken(req) {
+  const auth = String(req.headers.authorization || '').trim();
+  if (/^Bearer\s+/i.test(auth)) return auth.replace(/^Bearer\s+/i, '').trim();
+  return String(req.headers['x-messenger-sync-secret'] || '').trim();
+}
+function secretsMatchConstantTime(submitted, configured) {
+  if (!submitted || !configured) return false;
+  const hashA = createHash('sha256').update(submitted).digest();
+  const hashB = createHash('sha256').update(configured).digest();
+  return timingSafeEqual(hashA, hashB);
+}
+function isAuthorizedMessengerSync(req) {
+  if (currentSession(req)) return true;
+  const token = extractSyncToken(req);
+  if (!token) return false;
+  const syncSecret = String(process.env.MESSENGER_SYNC_SECRET || '').trim();
+  if (syncSecret && secretsMatchConstantTime(token, syncSecret)) return true;
+  return verifyPass(token, adminPasswordHash);
+}
 function ensureAdmin(req, res) {
   if (currentSession(req)) return true;
   fail(res, 401, 'Please sign in to the dashboard.');
@@ -400,7 +490,7 @@ async function sendBookingNotification(bookingId) {
     const text = [
       'A new Way to Live session request was received.', '',
       `Client: ${notification.name}`,
-      `Email: ${notification.email}`,
+      `Email: ${notification.email && !notification.email.endsWith('@messenger.waytolive.local') ? notification.email : 'Booked via Messenger'}`,
       `Session: ${notification.service}`,
       `Date: ${dateLabel}`,
       `Time: ${timeLabel} (${TZ})`,
@@ -626,6 +716,107 @@ async function route(req, res) {
     return send(res, 201, { bookings: createdBookings.map(({ busy, ...booking }) => booking), message: 'Your requests have been sent. May will be in touch to confirm.' });
   }
 
+  if (req.method === 'POST' && pathname === '/api/integrations/messenger/payment') {
+    if (!isAuthorizedMessengerSync(req)) return fail(res, 401, 'Unauthorized Messenger sync request.');
+    let data;
+    try { data = await bodyJson(req); } catch (error) { return fail(res, 400, error.message); }
+    const date = String(data.date || '').trim();
+    const time = String(data.time || '').trim();
+    const service = resolveServiceName(data.service, data.serviceId);
+    const country = String(data.country || 'Thailand').trim();
+    const format = String(data.format || 'Online').trim();
+    const rawStage = String(data.paymentStage || '').trim().toLowerCase();
+    const targetPaymentStatus = ['deposit', 'deposit_paid'].includes(rawStage)
+      ? 'deposit_paid'
+      : ['balance', 'full', 'paid', 'payment_completed'].includes(rawStage)
+        ? 'paid'
+        : null;
+    if (!safeDate(date) || !safeTime(time)) return fail(res, 400, 'Enter a valid booking date and 24-hour time.');
+    if (!service) return fail(res, 400, 'Choose a valid session.');
+    if (!targetPaymentStatus) return fail(res, 400, 'Choose a valid paymentStage (deposit or full).');
+    const pricing = pricingFor(country, service, format);
+    if (!pricing) return fail(res, 400, 'Choose a valid session, country, and available format.');
+
+    const existing = db.prepare("SELECT * FROM bookings WHERE date=? AND time=? AND status IN ('pending','confirmed') ORDER BY id DESC LIMIT 1").get(date, time)
+      || db.prepare("SELECT * FROM bookings WHERE date=? AND time=? AND status='completed' ORDER BY id DESC LIMIT 1").get(date, time);
+
+    const rawName = String(data.customerName || '').trim();
+    const cleanEmail = normalizedEmail(data.customerEmail) || '';
+
+    if (existing) {
+      const nextStatus = existing.status === 'completed' ? 'completed' : 'confirmed';
+      const nextPaymentStatus = targetPaymentStatus === 'deposit_paid' && existing.payment_status === 'paid'
+        ? 'paid'
+        : targetPaymentStatus;
+      const paidAt = nextPaymentStatus === 'paid'
+        ? (existing.payment_status === 'paid' && existing.paid_at ? existing.paid_at : new Date().toISOString())
+        : null;
+      const isPlaceholderName = !existing.name || existing.name === 'Guest' || existing.name.startsWith('Messenger Client');
+      const nextName = isPlaceholderName
+        ? (rawName.length >= 2 ? rawName.slice(0, 100) : 'Guest')
+        : existing.name;
+      const nextEmail = existing.email && !existing.email.endsWith('@messenger.waytolive.local')
+        ? existing.email
+        : cleanEmail;
+      db.prepare('UPDATE bookings SET name=?,email=?,status=?,payment_status=?,paid_at=? WHERE id=?')
+        .run(nextName, nextEmail, nextStatus, nextPaymentStatus, paidAt, existing.id);
+      const updated = db.prepare('SELECT * FROM bookings WHERE id=?').get(existing.id);
+      try {
+        if (updated.calendar_event_id) {
+          await updateCalendarHold(updated);
+        } else if (googleTokenRow()) {
+          const eventId = await addCalendarHold(updated);
+          if (eventId) db.prepare("UPDATE bookings SET calendar_event_id=?,calendar_sync_status='synced' WHERE id=?").run(eventId, updated.id);
+        }
+      } catch (error) {
+        db.prepare("UPDATE bookings SET calendar_sync_status='failed' WHERE id=?").run(updated.id);
+        console.error('Calendar sync failed during Messenger payment update', updated.id, error.message);
+      }
+      return send(res, 200, { action: 'updated', booking: bookingDto(db.prepare('SELECT * FROM bookings WHERE id=?').get(existing.id)) });
+    }
+
+    if (bookingOverlaps(date, time, service)) {
+      return fail(res, 409, 'That time overlaps another active booking.');
+    }
+    const customerPsid = String(data.customerPsid || '').trim();
+    const name = rawName.length >= 2 ? rawName.slice(0, 100) : 'Guest';
+    const email = cleanEmail;
+    const participantCount = service === 'Breathwork + meditation (group, up to 5 people)' ? 3 : 1;
+    const note = String(data.note || '').trim().slice(0, 3000);
+    const paidAt = targetPaymentStatus === 'paid' ? new Date().toISOString() : null;
+    const hasGoogle = Boolean(googleTokenRow());
+
+    let createdId;
+    try {
+      db.exec('BEGIN IMMEDIATE');
+      const result = db.prepare(`INSERT INTO bookings(name,email,date,time,format,service,note,status,price_cents,country,currency,participant_count,payment_status,paid_at,calendar_sync_status)
+        VALUES(?,?,?,?,?,?,?,'confirmed',?,?,?,?,?,?,?)`)
+        .run(name, email, date, time, format, service, note, pricing.priceCents, country, pricing.currency, participantCount, targetPaymentStatus, paidAt, hasGoogle ? 'pending_sync' : 'not_connected');
+      createdId = Number(result.lastInsertRowid);
+      db.prepare('INSERT INTO booking_notifications(booking_id) VALUES(?)').run(createdId);
+      db.exec('COMMIT');
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch {}
+      if (String(error.message).includes('unique_active_booking_slot') || String(error.message).includes('UNIQUE constraint failed: bookings.date, bookings.time')) {
+        return fail(res, 409, 'That time already has an active booking.');
+      }
+      throw error;
+    }
+
+    dispatchBookingNotifications().catch((error) => console.error('Booking notification queue error:', error.message));
+    const created = db.prepare('SELECT * FROM bookings WHERE id=?').get(createdId);
+    if (hasGoogle) {
+      try {
+        const eventId = await addCalendarHold(created);
+        if (eventId) db.prepare("UPDATE bookings SET calendar_event_id=?,calendar_sync_status='synced' WHERE id=?").run(eventId, createdId);
+      } catch (error) {
+        db.prepare("UPDATE bookings SET calendar_sync_status='failed' WHERE id=?").run(createdId);
+        console.error('Calendar hold sync failed for Messenger booking', createdId, error.message);
+      }
+    }
+    return send(res, 201, { action: 'created', booking: bookingDto(db.prepare('SELECT * FROM bookings WHERE id=?').get(createdId)) });
+  }
+
   if (req.method === 'POST' && pathname === '/api/admin/login') {
     const ip = req.socket.remoteAddress || 'unknown';
     const attempts = loginAttempts.get(ip) || { count: 0, resetAt: Date.now() + 15 * 60_000 };
@@ -699,7 +890,7 @@ async function route(req, res) {
       const status = data.status ?? current.status;
       const paymentStatus = data.paymentStatus ?? current.payment_status;
       const amount = data.amount === undefined ? current.price_cents : Math.round(Number(data.amount) * 100);
-      if (!['pending','confirmed','completed','cancelled'].includes(status) || !['paid','unpaid'].includes(paymentStatus) || !Number.isFinite(amount) || amount < 0 || amount > 100_000_000) return fail(res, 400, 'The booking update is invalid.');
+      if (!['pending','confirmed','completed','cancelled'].includes(status) || !['paid','deposit_paid','unpaid'].includes(paymentStatus) || !Number.isFinite(amount) || amount < 0 || amount > 100_000_000) return fail(res, 400, 'The booking update is invalid.');
       const paidAt = paymentStatus === 'paid' ? (current.payment_status === 'paid' ? current.paid_at : new Date().toISOString()) : null;
       if (['pending', 'confirmed'].includes(status) && !['pending', 'confirmed'].includes(current.status)
         && bookingOverlaps(current.date, current.time, current.service, id)) return fail(res, 409, 'That time overlaps another active booking.');
@@ -795,6 +986,10 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => console.log(`Way to Live API listening on http://127.0.0.1:${PORT}`));
-process.on('SIGTERM', () => { server.close(); db.close(); });
-process.on('SIGINT', () => { server.close(); db.close(); });
+if (process.env.WAYTOLIVE_NO_LISTEN !== '1') {
+  server.listen(PORT, '127.0.0.1', () => console.log(`Way to Live API listening on http://127.0.0.1:${PORT}`));
+  process.on('SIGTERM', () => { server.close(); db.close(); });
+  process.on('SIGINT', () => { server.close(); db.close(); });
+}
+
+export { server, db, route };
